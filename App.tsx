@@ -1,44 +1,51 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, { useState } from 'react';
+import { SafeAreaView, StatusBar, StyleSheet, Alert } from 'react-native';
+import SignUpScreen, { User } from './src/screens/SignUpScreen';
+import LoginScreen from './src/screens/LoginScreen';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+const App = () => {
+  const [currentScreen, setCurrentScreen] = useState<'signup' | 'login'>('signup');
+  const [users, setUsers] = useState<User[]>([]);
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  const handleSignUp = (newUser: User) => {
+    setUsers(prevUsers => [...prevUsers, newUser]);
+    setCurrentScreen('login');
+  };
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
+  const handleLogin = (email: string, password: string) => {
+    const matchedUser = users.find(
+      user => user.email === email && user.password === password
+    );
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+    if (matchedUser) {
+      Alert.alert('Success', 'User login successfully');
+    } else {
+      Alert.alert('Error', 'User not found');
+    }
+  };
 
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      {currentScreen === 'signup' ? (
+        <SignUpScreen
+          onSignUp={handleSignUp}
+          onSwitchToLogin={() => setCurrentScreen('login')}
+        />
+      ) : (
+        <LoginScreen
+          onLogin={handleLogin}
+          onSwitchToSignUp={() => setCurrentScreen('signup')}
+        />
+      )}
+    </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
   },
 });
 
