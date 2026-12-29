@@ -1,52 +1,19 @@
-import React, { useState } from 'react';
-import { SafeAreaView, StatusBar, StyleSheet, Alert } from 'react-native';
-import SignUpScreen, { User } from './src/screens/SignUpScreen';
-import LoginScreen from './src/screens/LoginScreen';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import AuthNavigator from './src/navigation/AuthNavigator';
+import TabNavigator from './src/navigation/TabNavigator';
 
-const App = () => {
-  const [currentScreen, setCurrentScreen] = useState<'signup' | 'login'>('signup');
-  const [users, setUsers] = useState<User[]>([]);
+// Set to 1 for Task 1 (Stack Navigation: Welcome, SignIn, SignUp)
+// Set to 2 for Task 2 (Bottom Tab Navigation: Home, Profile, Settings, About)
+const ACTIVE_TASK: 1 | 2 = 2;
 
-  const handleSignUp = (newUser: User) => {
-    setUsers(prevUsers => [...prevUsers, newUser]);
-    setCurrentScreen('login');
-  };
-
-  const handleLogin = (email: string, password: string) => {
-    const matchedUser = users.find(
-      user => user.email === email && user.password === password
-    );
-
-    if (matchedUser) {
-      Alert.alert('Success', 'User login successfully');
-    } else {
-      Alert.alert('Error', 'User not found');
-    }
-  };
-
+export default function App() {
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-      {currentScreen === 'signup' ? (
-        <SignUpScreen
-          onSignUp={handleSignUp}
-          onSwitchToLogin={() => setCurrentScreen('login')}
-        />
-      ) : (
-        <LoginScreen
-          onLogin={handleLogin}
-          onSwitchToSignUp={() => setCurrentScreen('signup')}
-        />
-      )}
-    </SafeAreaView>
+    <SafeAreaProvider>
+      <NavigationContainer>
+        {ACTIVE_TASK === 1 ? <AuthNavigator /> : <TabNavigator />}
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
-};
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-});
-
-export default App;
+}
